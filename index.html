@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Timed MCQ | One-by-One with Auto-Next & Shuffled Order</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .app-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.4);
+            transition: 0.2s;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f172a, #2d3a5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .timer-section {
+            background: #f1f5f9;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin: 1rem 0 1.5rem 0;
+        }
+
+        .timer-clock {
+            font-size: 2.2rem;
+            font-weight: 800;
+            font-family: monospace;
+            background: #0f172a;
+            color: #facc15;
+            padding: 0.2rem 1rem;
+            border-radius: 3rem;
+            letter-spacing: 2px;
+        }
+
+        .question-progress {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .question-card {
+            background: #fefefe;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            background: #f8fafc;
+            padding: 0.9rem 1.2rem;
+            border-radius: 1.2rem;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-label:hover {
+            background: #eef2ff;
+            border-color: #94a3b8;
+            transform: translateX(4px);
+        }
+
+        input[type="radio"] {
+            accent-color: #3b82f6;
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.8rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .warning-timer {
+            color: #dc2626;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Result panel */
+        .result-container {
+            background: #f0f9ff;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border-left: 5px solid #3b82f6;
+        }
+
+        .score-circle {
+            background: white;
+            display: inline-block;
+            border-radius: 80px;
+            padding: 0.5rem 1.2rem;
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        .feedback-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            display: block;
+        }
+
+        .feedback-table th, .feedback-table td {
+            text-align: left;
+            padding: 0.7rem 0.8rem;
+            border-bottom: 1px solid #e2edf2;
+            font-size: 0.85rem;
+        }
+
+        .correct-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 0.2rem 0.6rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .wrong-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 0.2rem 0.6rem;
+            border-radius: 40px;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .login-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 350px;
+            margin: 2rem auto;
+        }
+
+        .input-field {
+            padding: 0.9rem 1.2rem;
+            border-radius: 2rem;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot"></div>
+
+<script>
+    // ---------- MASTER QUESTION BANK (10 questions) ----------
+    const MASTER_QUESTIONS = [
+        {
+            id: 1,
+            text: "What does HTML stand for?",
+            options: ["Hyper Text Markup Language", "High-Level Text Machine Language", "Hyperlink and Text Markup Language", "Home Tool Markup Language"],
+            correct: 0,
+            explanation: "HTML stands for Hyper Text Markup Language — the standard markup language for web pages."
+        },
+        {
+            id: 2,
+            text: "Which CSS property is used to change the text color of an element?",
+            options: ["text-color", "color", "font-color", "background-color"],
+            correct: 1,
+            explanation: "The 'color' property in CSS sets the foreground color (text color) of an element."
+        },
+        {
+            id: 3,
+            text: "Which of the following is a JavaScript framework?",
+            options: ["Django", "Flask", "React", "Laravel"],
+            correct: 2,
+            explanation: "React is a JavaScript library/framework for building user interfaces."
+        },
+        {
+            id: 4,
+            text: "What does SQL stand for?",
+            options: ["Structured Question Language", "Simple Query Language", "Structured Query Language", "Style Query Language"],
+            correct: 2,
+            explanation: "SQL (Structured Query Language) is used to manage relational databases."
+        },
+        {
+            id: 5,
+            text: "Which HTML tag is used to link an external JavaScript file?",
+            options: ["<js>", "<script>", "<javascript>", "<link>"],
+            correct: 1,
+            explanation: "The <script> tag with src attribute links external JS files."
+        },
+        {
+            id: 6,
+            text: "What does HTTP stand for?",
+            options: ["HyperText Transfer Protocol", "High Transfer Text Protocol", "Hyper Transfer Text Protocol", "HyperText Transmission Protocol"],
+            correct: 0,
+            explanation: "HTTP is the foundation of data communication on the web."
+        },
+        {
+            id: 7,
+            text: "Which operator is used for strict equality in JavaScript?",
+            options: ["==", "=", "===", "!=="],
+            correct: 2,
+            explanation: "=== checks both value and type (strict equality)."
+        },
+        {
+            id: 8,
+            text: "Which CSS layout model is primarily used for responsive grids?",
+            options: ["Flexbox", "Grid", "Float", "Both Flexbox and Grid"],
+            correct: 3,
+            explanation: "Both Flexbox and CSS Grid are excellent; Grid excels at 2D layouts."
+        },
+        {
+            id: 9,
+            text: "What is the correct way to write a comment in Python?",
+            options: ["// comment", "<!-- comment -->", "# comment", "/* comment */"],
+            correct: 2,
+            explanation: "Python uses the hash (#) symbol for single-line comments."
+        },
+        {
+            id: 10,
+            text: "Which command is used to initialize a new Git repository?",
+            options: ["git start", "git init", "git create", "git new"],
+            correct: 1,
+            explanation: "'git init' creates an empty Git repository."
+        }
+    ];
+
+    // --- Helper: shuffle array (Fisher-Yates) and return a new shuffled copy
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    // --- Application State ---
+    let currentUser = null;            // logged-in username
+    let shuffledQuestions = [];         // current session's question order (array of question objects)
+    let userAnswers = [];               // array indexed by question position (0..N-1) -> selected option index (or -1 if unanswered)
+    let currentIndex = 0;              // which question is currently displayed (0-based)
+    let timerInterval = null;           // setInterval reference
+    let timeLeft = 30;                 // seconds for current question
+    let examCompleted = false;          // whether grading has been performed
+    let gradingReport = null;           // stored grading data
+
+    // helpers
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function startTimerForCurrentQuestion() {
+        if (examCompleted) return;
+        stopTimer();
+        timeLeft = 30;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            if (examCompleted) {
+                stopTimer();
+                return;
+            }
+            if (timeLeft <= 1) {
+                // time's up! auto move to next question (if any)
+                stopTimer();
+                // if exam not finished, go to next question without saving answer (or keep unanswered)
+                // but we must ensure the current unanswered status remains (userAnswers[currentIndex] already -1 default)
+                // but we also need to move forward
+                if (!examCompleted && currentIndex < shuffledQuestions.length - 1) {
+                    goToNextQuestion();
+                } else if (!examCompleted && currentIndex === shuffledQuestions.length - 1) {
+                    // last question time's up -> auto-submit exam
+                    autoSubmitExam();
+                } else {
+                    // already completed do nothing
+                }
+            } else {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 5) {
+                    const timerElement = document.getElementById("timerValue");
+                    if (timerElement) timerElement.style.color = "#dc2626";
+                }
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const timerSpan = document.getElementById("timerValue");
+        if (timerSpan) {
+            timerSpan.innerText = `${timeLeft}s`;
+            if (timeLeft <= 5) timerSpan.style.color = "#ef4444";
+            else timerSpan.style.color = "#facc15";
+        }
+    }
+
+    // Navigation: next question
+    function goToNextQuestion() {
+        if (examCompleted) return;
+        // capture current selected radio answer if any
+        captureCurrentAnswer();
+        if (currentIndex + 1 < shuffledQuestions.length) {
+            currentIndex++;
+            timeLeft = 30;
+            stopTimer();
+            renderCurrentQuestion();
+            startTimerForCurrentQuestion();
+        } else {
+            // at last question, if user clicks next, submit exam
+            autoSubmitExam();
+        }
+    }
+
+    function captureCurrentAnswer() {
+        const selectedRadio = document.querySelector(`input[name="currentQuestion"]:checked`);
+        if (selectedRadio) {
+            const selectedVal = parseInt(selectedRadio.value);
+            if (!isNaN(selectedVal)) {
+                userAnswers[currentIndex] = selectedVal;
+            } else {
+                if (userAnswers[currentIndex] === undefined) userAnswers[currentIndex] = -1;
+            }
+        } else {
+            if (userAnswers[currentIndex] === undefined) userAnswers[currentIndex] = -1;
+        }
+    }
+
+    function goToPrevQuestion() {
+        if (examCompleted) return;
+        captureCurrentAnswer();
+        if (currentIndex - 1 >= 0) {
+            currentIndex--;
+            stopTimer();
+            renderCurrentQuestion();
+            startTimerForCurrentQuestion();
+        }
+    }
+
+    function autoSubmitExam() {
+        if (examCompleted) return;
+        captureCurrentAnswer();
+        stopTimer();
+        finalizeAndGrade();
+    }
+
+    function finalizeAndGrade() {
+        if (examCompleted) return;
+        // ensure all unanswered positions are -1
+        for (let i = 0; i < shuffledQuestions.length; i++) {
+            if (userAnswers[i] === undefined || userAnswers[i] === null) {
+                userAnswers[i] = -1;
+            }
+        }
+        // compute grading based on shuffled order & original correct answers
+        let correctCount = 0;
+        const details = [];
+        for (let i = 0; i < shuffledQuestions.length; i++) {
+            const q = shuffledQuestions[i];
+            const userChoice = userAnswers[i];
+            const isCorrect = (userChoice === q.correct);
+            if (isCorrect) correctCount++;
+            const correctLetter = String.fromCharCode(65 + q.correct);
+            const correctAnswerText = q.options[q.correct];
+            const userAnswerText = (userChoice !== -1) ? q.options[userChoice] : "(Not answered / Timeout)";
+            const userLetter = (userChoice !== -1) ? String.fromCharCode(65 + userChoice) : "—";
+            details.push({
+                question: q.text,
+                userAnswer: userAnswerText,
+                userLetter: userLetter,
+                isCorrect: isCorrect,
+                correctAnswer: correctAnswerText,
+                correctLetter: correctLetter,
+                explanation: q.explanation
+            });
+        }
+        const percentage = (correctCount / shuffledQuestions.length) * 100;
+        gradingReport = {
+            score: correctCount,
+            total: shuffledQuestions.length,
+            percentage: percentage.toFixed(1),
+            details: details,
+            passed: percentage >= 50
+        };
+        examCompleted = true;
+        renderResultScreen();
+    }
+
+    // Render single question view (with timer and progress)
+    function renderCurrentQuestion() {
+        if (examCompleted) return;
+        const q = shuffledQuestions[currentIndex];
+        if (!q) return;
+        const selectedValue = (userAnswers[currentIndex] !== undefined && userAnswers[currentIndex] !== -1) ? userAnswers[currentIndex] : null;
+        let optionsHtml = "";
+        q.options.forEach((opt, idx) => {
+            const letter = String.fromCharCode(65 + idx);
+            const checkedAttr = (selectedValue === idx) ? "checked" : "";
+            optionsHtml += `
+                <label class="option-label">
+                    <input type="radio" name="currentQuestion" value="${idx}" ${checkedAttr}>
+                    <span><strong>${letter}.</strong> ${escapeHtml(opt)}</span>
+                </label>
+            `;
+        });
+
+        const progressPercent = ((currentIndex + 1) / shuffledQuestions.length) * 100;
+        const isLast = currentIndex === shuffledQuestions.length - 1;
+        const nextBtnText = isLast ? "📌 Submit Exam" : "Next →";
+
+        const html = `
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap;">
+                    <h1>⏱️ Timed MCQ</h1>
+                    <span style="background:#eef2ff; padding:0.3rem 1rem; border-radius:30px;">👤 ${escapeHtml(currentUser)}</span>
+                </div>
+                <div class="timer-section">
+                    <div class="question-progress">Question ${currentIndex+1} of ${shuffledQuestions.length}</div>
+                    <div class="timer-clock">⏳ <span id="timerValue">${timeLeft}s</span></div>
+                </div>
+                <div style="background:#e2e8f0; border-radius:20px; height:8px; margin-bottom: 1rem;">
+                    <div style="width: ${progressPercent}%; background:#3b82f6; height:8px; border-radius:20px;"></div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text">${escapeHtml(q.text)}</div>
+                    <div class="options" id="optionsContainer">
+                        ${optionsHtml}
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button id="prevBtn" class="btn btn-secondary" ${currentIndex === 0 ? 'disabled style="opacity:0.5;"' : ''}>◀ Previous</button>
+                    <button id="nextBtn" class="btn btn-primary">${nextBtnText}</button>
+                    <button id="resetExamBtn" class="btn btn-danger">⟳ Retake</button>
+                </div>
+                <div class="warning-timer" id="timerWarning" style="text-align:center; margin-top:0.8rem;">
+                    ⚡ Each question has 30 seconds — auto-next if time expires.
+                </div>
+                <footer>✔️ Questions order shuffled on each retake/login.</footer>
+            </div>
+        `;
+        document.getElementById("appRoot").innerHTML = html;
+
+        // Attach event listeners
+        const nextBtn = document.getElementById("nextBtn");
+        const prevBtn = document.getElementById("prevBtn");
+        const resetBtn = document.getElementById("resetExamBtn");
+
+        if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+                if (examCompleted) return;
+                captureCurrentAnswer();
+                if (currentIndex === shuffledQuestions.length - 1) {
+                    // submit exam
+                    finalizeAndGrade();
+                } else {
+                    goToNextQuestion();
+                }
+            });
+        }
+        if (prevBtn && currentIndex > 0) {
+            prevBtn.addEventListener("click", () => goToPrevQuestion());
+        }
+        if (resetBtn) {
+            resetBtn.addEventListener("click", () => resetAndRestartExam());
+        }
+
+        // Re-attach radio change event for immediate save optional but we capture on next/submit anyway
+        const radios = document.querySelectorAll('input[name="currentQuestion"]');
+        radios.forEach(radio => {
+            radio.addEventListener("change", (e) => {
+                if (!examCompleted) {
+                    userAnswers[currentIndex] = parseInt(e.target.value);
+                }
+            });
+        });
+        // Update timer display again
+        updateTimerDisplay();
+    }
+
+    function resetAndRestartExam() {
+        // reset entire exam with reshuffled questions, clear answers, start from 0
+        stopTimer();
+        shuffledQuestions = shuffleArray(MASTER_QUESTIONS);
+        userAnswers = new Array(shuffledQuestions.length).fill(-1);
+        currentIndex = 0;
+        examCompleted = false;
+        gradingReport = null;
+        timeLeft = 30;
+        renderCurrentQuestion();
+        startTimerForCurrentQuestion();
+    }
+
+    function renderResultScreen() {
+        stopTimer();
+        const grade = gradingReport;
+        let detailsRows = "";
+        grade.details.forEach((det, idx) => {
+            const statusBadge = det.isCorrect ? `<span class="correct-badge">✓ Correct</span>` : `<span class="wrong-badge">✗ Wrong</span>`;
+            detailsRows += `
+                <tr>
+                    <td>${idx+1}</td>
+                    <td style="max-width:200px;">${escapeHtml(det.question.substring(0, 70))}${det.question.length>70?'...':''}</td>
+                    <td>${escapeHtml(det.userAnswer)} (${det.userLetter})</td>
+                    <td>${escapeHtml(det.correctAnswer)} (${det.correctLetter})</td>
+                    <td>${statusBadge}</td>
+                    <td style="font-size:0.75rem;">${escapeHtml(det.explanation)}</td>
+                </tr>
+            `;
+        });
+        const passText = grade.passed ? "✅ PASSED" : "❌ NOT PASSED";
+        const resultHtml = `
+            <div class="card">
+                <h1>📊 Grading Report</h1>
+                <div class="result-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap;">
+                        <h3>${escapeHtml(currentUser)}'s Score</h3>
+                        <div class="score-circle">${grade.score}/${grade.total} (${grade.percentage}%)</div>
+                    </div>
+                    <div style="margin: 10px 0;"><strong>${passText}</strong></div>
+                    <div style="overflow-x: auto;">
+                        <table class="feedback-table">
+                            <thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th><th>Explanation</th></tr></thead>
+                            <tbody>${detailsRows}</tbody>
+                        </table>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="retakeBtn" class="btn btn-primary">🔄 Retake Exam (Shuffled)</button>
+                        <button id="logoutBtn" class="btn btn-secondary">🚪 Logout</button>
+                    </div>
+                </div>
+                <footer>Questions order changes on each retake — good practice!</footer>
+            </div>
+        `;
+        document.getElementById("appRoot").innerHTML = resultHtml;
+        document.getElementById("retakeBtn")?.addEventListener("click", () => {
+            resetAndRestartExam();
+        });
+        document.getElementById("logoutBtn")?.addEventListener("click", () => {
+            logoutAndReset();
+        });
+    }
+
+    function logoutAndReset() {
+        stopTimer();
+        currentUser = null;
+        shuffledQuestions = [];
+        userAnswers = [];
+        currentIndex = 0;
+        examCompleted = false;
+        gradingReport = null;
+        renderLogin();
+    }
+
+    // Login view
+    function renderLogin() {
+        const root = document.getElementById("appRoot");
+        root.innerHTML = `
+            <div class="card" style="max-width: 500px; margin: 0 auto;">
+                <div style="text-align:center;">
+                    <h1>🎯 Timed Quiz</h1>
+                    <p class="sub" style="margin: 1rem 0;">One question at a time · 30s timer · Auto-next · Shuffled order on retake</p>
+                </div>
+                <div class="login-group">
+                    <input type="text" id="loginUsername" class="input-field" placeholder="Enter username" autocomplete="off">
+                    <input type="password" id="loginPassword" class="input-field" placeholder="Password (any)">
+                    <button id="loginBtn" class="btn btn-primary">🚀 Start Exam</button>
+                </div>
+                <div id="loginError" class="warning-timer" style="text-align:center;"></div>
+                <footer>Demo: any username/password. Questions order random each session.</footer>
+            </div>
+        `;
+        document.getElementById("loginBtn").addEventListener("click", () => {
+            const username = document.getElementById("loginUsername").value.trim();
+            if (username === "") {
+                document.getElementById("loginError").innerText = "Please enter a username";
+                return;
+            }
+            currentUser = username;
+            // Initialize shuffled questions
+            shuffledQuestions = shuffleArray(MASTER_QUESTIONS);
+            userAnswers = new Array(shuffledQuestions.length).fill(-1);
+            currentIndex = 0;
+            examCompleted = false;
+            gradingReport = null;
+            timeLeft = 30;
+            renderCurrentQuestion();
+            startTimerForCurrentQuestion();
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // initial render
+    renderLogin();
+</script>
+</body>
+</html>
